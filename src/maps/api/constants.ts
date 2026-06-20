@@ -1,8 +1,5 @@
 import type { APILocations } from "@/maps/schema";
 
-export const OVERPASS_API = "https://overpass-api.de/api/interpreter";
-export const OVERPASS_API_FALLBACK =
-    "https://overpass.private.coffee/api/interpreter";
 export const GEOCODER_API = "https://photon.komoot.io/api/";
 export const PASTEBIN_API_POST_URL =
     "https://cors-anywhere.com/https://pastebin.com/api/api_post.php";
@@ -22,24 +19,15 @@ export const ICON_COLORS = {
 };
 
 export const LOCATION_FIRST_TAG: {
-    [key in APILocations]:
-        | "amenity"
-        | "tourism"
-        | "leisure"
-        | "diplomatic"
-        | "natural";
+    [key in APILocations]: "amenity" | "tourism" | "leisure";
 } = {
     aquarium: "tourism",
     hospital: "amenity",
-    peak: "natural",
     museum: "tourism",
-    theme_park: "tourism",
     zoo: "tourism",
     cinema: "amenity",
     library: "amenity",
     golf_course: "leisure",
-    consulate: "diplomatic",
-    park: "leisure",
 };
 
 export const BLANK_GEOJSON = {

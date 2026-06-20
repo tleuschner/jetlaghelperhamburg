@@ -365,7 +365,7 @@ const tutorialSteps: TutorialStep[] = [
                                 radius: 15,
                                 unit: "miles",
                                 color: "red",
-                                locationType: "theme_park",
+                                locationType: "museum",
                                 location: false,
                             }}
                         />
@@ -373,8 +373,8 @@ const tutorialSteps: TutorialStep[] = [
                 </SidebarGroup>
                 <br />
                 <strong>Location Types:</strong>
-                <br />• <strong>15-Mile Radius:</strong> Theme Parks, Zoos,
-                Aquariums
+                <br />• <strong>15-Mile Radius:</strong> Zoos, Aquariums,
+                Golf Courses
                 <br />• <strong>1-Mile Radius:</strong> Museums, Hospitals,
                 Cinemas, Libraries
                 <br />• <strong>Custom:</strong> Define your own points of
@@ -497,21 +497,15 @@ const tutorialSteps: TutorialStep[] = [
                                 lng: 139.6503,
                                 color: "green",
                                 hiderCloser: true,
-                                type: "coastline",
+                                type: "airport",
                             }}
                         />
                     </SidebarMenu>
                 </SidebarGroup>
                 <br />
                 <strong>Geographic Features:</strong>
-                <br />• <strong>Coastline:</strong> Distance to nearest coast
-                using detailed coastline data
                 <br />• <strong>Commercial Airports:</strong> Distance to
                 nearest airport with IATA code
-                <br />• <strong>Major Cities:</strong> Distance to cities with
-                1M+ population
-                <br />• <strong>High-Speed Rail:</strong> Distance to high-speed
-                rail lines (like Shinkansen)
                 <br />
                 <br />
                 <strong>Full Game Variations:</strong>
@@ -707,16 +701,12 @@ const tutorialSteps: TutorialStep[] = [
                 <strong>Transportation Data:</strong>
                 <br />• Train stations: Good coverage in developed regions
                 <br />• Commercial airports: Limited to those with IATA codes
-                <br />• High-speed rail: Covers major systems (Shinkansen, TGV,
-                etc.)
-                <br />• Business data (McDonald&apos;s, 7-Eleven) depends on
-                local mapping
                 <br />
                 <br />
                 <strong>Points of Interest:</strong>
                 <br />• Museums, hospitals, cinemas: Urban bias in coverage
-                <br />• Theme parks, zoos: Major attractions well-represented
-                <br />• Libraries, golf courses, mountains: Completeness varies
+                <br />• Zoos, aquariums: Major attractions well-represented
+                <br />• Libraries, golf courses: Completeness varies
                 by region
                 <br />• Always verify critical locations for your specific area
                 <br />

@@ -1,0 +1,14 @@
+[
+    {
+        "lat": 53.6363363,
+        "lon": 9.9828077,
+        "iata": "HAM",
+        "name": "Hamburg Airport"
+    },
+    {
+        "lat": 53.5355622,
+        "lon": 9.832238,
+        "iata": "XFW",
+        "name": "Hamburg Finkenwerder Airport"
+    }
+]

@@ -128,6 +128,8 @@ export async function applyQuestionsToMapGeoData(
 
         mapGeoData = await adjustMapGeoDataForQuestion(question, mapGeoData);
 
+        if (!mapGeoData) continue;
+
         if (mapGeoData.type !== "FeatureCollection") {
             mapGeoData = {
                 type: "FeatureCollection",

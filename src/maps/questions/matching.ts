@@ -50,33 +50,13 @@ export const findMatchingPlaces = async (question: MatchingQuestion) => {
                 ]),
             );
         }
-        case "major-city": {
-            return (
-                await findPlacesInZone(
-                    '[place=city]["population"~"^[1-9]+[0-9]{6}$"]', // The regex is faster than (if:number(t["population"])>1000000)
-                    "Finding cities...",
-                )
-            ).elements.map((x: any) =>
-                turf.point([
-                    x.center ? x.center.lon : x.lon,
-                    x.center ? x.center.lat : x.lat,
-                ]),
-            );
-        }
-        case "custom-points": {
-            return question.geo!;
-        }
         case "aquarium-full":
         case "zoo-full":
-        case "theme_park-full":
-        case "peak-full":
         case "museum-full":
         case "hospital-full":
         case "cinema-full":
         case "library-full":
-        case "golf_course-full":
-        case "consulate-full":
-        case "park-full": {
+        case "golf_course-full": {
             const location = question.type.split("-full")[0] as APILocations;
 
             const data = await findPlacesInZone(
@@ -125,23 +105,15 @@ export const determineMatchingBoundary = _.memoize(
         switch (question.type) {
             case "aquarium":
             case "zoo":
-            case "theme_park":
-            case "peak":
             case "museum":
             case "hospital":
             case "cinema":
             case "library":
             case "golf_course":
-            case "consulate":
-            case "park":
             case "same-first-letter-station":
             case "same-length-station":
             case "same-train-line": {
                 return false;
-            }
-            case "custom-zone": {
-                boundary = question.geo;
-                break;
             }
             case "zone": {
                 boundary = await findAdminBoundary(
@@ -214,19 +186,13 @@ export const determineMatchingBoundary = _.memoize(
                 break;
             }
             case "airport":
-            case "major-city":
             case "aquarium-full":
             case "zoo-full":
-            case "theme_park-full":
-            case "peak-full":
             case "museum-full":
             case "hospital-full":
             case "cinema-full":
             case "library-full":
-            case "golf_course-full":
-            case "consulate-full":
-            case "park-full":
-            case "custom-points": {
+            case "golf_course-full": {
                 const data = await findMatchingPlaces(question);
 
                 const voronoi = geoSpatialVoronoi(data);
@@ -265,11 +231,11 @@ export const adjustPerMatching = async (
 
     const boundary = await determineMatchingBoundary(question);
 
-    if (boundary === false) {
+    if (boundary === false || boundary === undefined) {
         return mapData;
     }
 
-    return modifyMapData(mapData, boundary, question.same);
+    return modifyMapData(mapData, boundary as any, question.same);
 };
 
 export const hiderifyMatching = async (question: MatchingQuestion) => {
@@ -282,15 +248,11 @@ export const hiderifyMatching = async (question: MatchingQuestion) => {
         [
             "aquarium",
             "zoo",
-            "theme_park",
-            "peak",
             "museum",
             "hospital",
             "cinema",
             "library",
             "golf_course",
-            "consulate",
-            "park",
         ].includes(question.type)
     ) {
         const questionNearest = await nearestToQuestion(
@@ -419,11 +381,11 @@ export const matchingPlanningPolygon = async (question: MatchingQuestion) => {
     try {
         const boundary = await determineMatchingBoundary(question);
 
-        if (boundary === false) {
+        if (boundary === false || boundary === undefined) {
             return false;
         }
 
-        return turf.polygonToLine(boundary);
+        return turf.polygonToLine(boundary as any);
     } catch {
         return false;
     }

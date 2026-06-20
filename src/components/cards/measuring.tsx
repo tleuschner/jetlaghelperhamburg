@@ -1,11 +1,8 @@
 import { useStore } from "@nanostores/react";
 import { Label } from "@radix-ui/react-label";
-import * as React from "react";
+import { useEffect, useState } from "react";
 
-import CustomInitDialog from "@/components/CustomInitDialog";
 import { LatitudeLongitude } from "@/components/LatLngPicker";
-import PresetsDialog from "@/components/PresetsDialog";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Select } from "@/components/ui/select";
 import {
     MENU_ITEM_CLASSNAME,
@@ -13,9 +10,7 @@ import {
 } from "@/components/ui/sidebar-l";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
-    customInitPreference,
     displayHidingZones,
-    drawingQuestionKey,
     hiderMode,
     isLoading,
     questionModified,
@@ -23,7 +18,8 @@ import {
     triggerLocalRefresh,
 } from "@/lib/context";
 import { cn } from "@/lib/utils";
-import { determineMeasuringBoundary } from "@/maps/questions/measuring";
+import { nearestToQuestion, prettifyLocation } from "@/maps/api";
+import type { HomeGameMeasuringQuestions } from "@/maps/schema";
 import {
     determineUnionizedStrings,
     type MeasuringQuestion,
@@ -48,10 +44,30 @@ export const MeasuringQuestionComponent = ({
     const $hiderMode = useStore(hiderMode);
     const $questions = useStore(questions);
     const $displayHidingZones = useStore(displayHidingZones);
-    const $drawingQuestionKey = useStore(drawingQuestionKey);
     const $isLoading = useStore(isLoading);
-    const $customInitPref = useStore(customInitPreference);
-    const [customDialogOpen, setCustomDialogOpen] = React.useState(false);
+
+    const homeGameTypes = [
+        "aquarium",
+        "zoo",
+        "museum",
+        "hospital",
+        "cinema",
+        "library",
+        "golf_course",
+    ];
+    const isHomeGame = homeGameTypes.includes(data.type);
+    const [nearestName, setNearestName] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!isHomeGame) {
+            setNearestName(null);
+            return;
+        }
+        nearestToQuestion(data as HomeGameMeasuringQuestions).then((result) =>
+            setNearestName(result.properties.name ?? null),
+        );
+    }, [data.type, data.lat, data.lng, isHomeGame]);
+
     const label = `Measuring
     ${
         $questions
@@ -63,64 +79,27 @@ export const MeasuringQuestionComponent = ({
     let questionSpecific = <></>;
 
     switch (data.type) {
-        case "mcdonalds":
-        case "seven11":
-            questionSpecific = (
-                <span className="px-2 text-center text-orange-500">
-                    This question will eliminate hiding zones that don&apos;t
-                    fit the criteria. When you click on a zone, the parts of
-                    that zone that don&apos;t satisfy the criteria will be
-                    eliminated.
-                </span>
-            );
-            break;
         case "aquarium":
         case "hospital":
-        case "peak":
         case "museum":
-        case "theme_park":
         case "zoo":
         case "cinema":
         case "library":
         case "golf_course":
-        case "consulate":
-        case "park":
             questionSpecific = (
-                <span className="px-2 text-center text-orange-500">
-                    This question will only influence the map when you click on
-                    a hiding zone in the hiding zone sidebar.
-                </span>
+                <>
+                    {nearestName && (
+                        <span className="px-2 text-center text-sm font-medium">
+                            Nearest {prettifyLocation(data.type as any)}:{" "}
+                            <strong>{nearestName}</strong>
+                        </span>
+                    )}
+                    <span className="px-2 text-center text-orange-500">
+                        This question will only influence the map when you click
+                        on a hiding zone in the hiding zone sidebar.
+                    </span>
+                </>
             );
-            break;
-        case "custom-measure":
-            if (data.drag) {
-                questionSpecific = (
-                    <>
-                        <p className="px-2 mb-1 text-center text-orange-500">
-                            To modify the measuring question, enable it:
-                            <Checkbox
-                                className="mx-1 my-1"
-                                checked={$drawingQuestionKey === questionKey}
-                                onCheckedChange={(checked) => {
-                                    if (checked) {
-                                        drawingQuestionKey.set(questionKey);
-                                    } else {
-                                        drawingQuestionKey.set(-1);
-                                    }
-                                }}
-                                disabled={!data.drag || $isLoading}
-                            />
-                            and use the buttons at the bottom left of the map.
-                        </p>
-                        <div className="flex justify-center mb-2">
-                            <PresetsDialog
-                                data={data}
-                                presetTypeHint={data.type}
-                            />
-                        </div>
-                    </>
-                );
-            }
             break;
     }
 
@@ -137,36 +116,6 @@ export const MeasuringQuestionComponent = ({
             locked={!data.drag}
             setLocked={(locked) => questionModified((data.drag = !locked))}
         >
-            <CustomInitDialog
-                open={customDialogOpen}
-                onOpenChange={setCustomDialogOpen}
-                onBlank={async () => {
-                    if (!(data as any).geo) {
-                        (data as any).geo = {
-                            type: "FeatureCollection",
-                            features: [],
-                        };
-                    } else {
-                        (data as any).geo.features = [];
-                    }
-                    data.type = "custom-measure";
-                    questionModified();
-                    setCustomDialogOpen(false);
-                }}
-                onPrefill={async () => {
-                    const boundary = await determineMeasuringBoundary(data);
-                    if (!(data as any).geo) {
-                        (data as any).geo = {
-                            type: "FeatureCollection",
-                            features: [],
-                        };
-                    }
-                    (data as any).geo.features = boundary ? boundary : [];
-                    data.type = "custom-measure";
-                    questionModified();
-                    setCustomDialogOpen(false);
-                }}
-            />
             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                 <Select
                     trigger="Measuring Type"
@@ -218,38 +167,7 @@ export const MeasuringQuestionComponent = ({
                             >,
                         )}
                     value={data.type}
-                    onValueChange={async (value) => {
-                        if (value === "custom-measure") {
-                            if ($customInitPref === "ask") {
-                                setCustomDialogOpen(true);
-                                return;
-                            }
-                            if ($customInitPref === "blank") {
-                                if (!(data as any).geo) {
-                                    (data as any).geo = {
-                                        type: "FeatureCollection",
-                                        features: [],
-                                    };
-                                } else {
-                                    (data as any).geo.features = [];
-                                }
-                            } else if ($customInitPref === "prefill") {
-                                const boundary =
-                                    await determineMeasuringBoundary(data);
-                                if (!(data as any).geo) {
-                                    (data as any).geo = {
-                                        type: "FeatureCollection",
-                                        features: [],
-                                    };
-                                }
-                                (data as any).geo.features = boundary
-                                    ? boundary
-                                    : [];
-                            }
-                            data.type = value;
-                            questionModified();
-                            return;
-                        }
+                    onValueChange={(value) => {
                         data.type = value;
                         questionModified();
                     }}

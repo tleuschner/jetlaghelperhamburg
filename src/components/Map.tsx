@@ -322,7 +322,7 @@ export const Map = ({ className }: { className?: string }) => {
                         },
                     },
                     {
-                        text: "Exclude Country",
+                        text: "Exclude Zone",
                         callback: (e: any) => {
                             addQuestion({
                                 id: "matching",
@@ -331,7 +331,7 @@ export const Map = ({ className }: { className?: string }) => {
                                     lng: e.latlng.lng,
                                     same: false,
                                     cat: {
-                                        adminLevel: 2,
+                                        adminLevel: 9,
                                     },
                                     type: "zone",
                                 },
